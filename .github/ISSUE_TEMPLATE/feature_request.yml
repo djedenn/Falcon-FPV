@@ -1,0 +1,62 @@
+name: Feature request
+description: Propose a concrete improvement or new capability for Falcon FPV.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or limitation
+      description: What does the current code do today, and why is that insufficient?
+      placeholder: Describe the concrete limitation, not a broad wish.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What should change, and which files/components are involved?
+      placeholder: Describe the behavior, API, preset or docs change.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - libs/falcon-link
+        - air/falcon-air
+        - firmware builder or flash scripts
+        - Falcon Studio (UI, video, radio, OTA)
+        - build system or packaging
+        - documentation or site
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: testing
+    attributes:
+      label: How can this be verified?
+      description: Which host tests, simulation/replay checks, RAM-only bench steps or hardware tests would prove it works?
+      placeholder: Unit test in ...; --sim-headless / --replay-flc; RAM-only bench with ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and compatibility
+      options:
+        - label: This proposal does not write to U-Boot (mtd0/mtd1, 0x00000-0x50000) or weaken the 5 anti-brick layers.
+          required: true
+        - label: This proposal keeps waybeam resilience "off" and sensor.mode -1 on Star6E, or explains why not.
+          required: true
+        - label: I understand that changing libs/falcon-link wire format requires updating docs/GOGGLES3_CONTRACT.md and coordinating a pin sync with tinkerglass-mod-falcon.
+          required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Existing commands, presets or workarounds you tried.
+    validations:
+      required: false

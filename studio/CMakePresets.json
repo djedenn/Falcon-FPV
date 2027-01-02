@@ -1,0 +1,46 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-msvc-ninja",
+      "displayName": "Windows MSVC + Ninja (studio/.deps)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "FALCON_DEPS_DIR": "${sourceDir}/.deps"
+      }
+    },
+    {
+      "name": "windows-vcpkg",
+      "displayName": "Windows MSVC + Ninja + vcpkg",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-vcpkg",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+      }
+    },
+    {
+      "name": "linux-ninja",
+      "displayName": "Linux Mint / Ubuntu GCC/Clang + Ninja",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvc-ninja",
+      "configurePreset": "windows-msvc-ninja"
+    },
+    {
+      "name": "linux-ninja",
+      "configurePreset": "linux-ninja"
+    }
+  ]
+}

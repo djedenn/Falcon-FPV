@@ -1,0 +1,20 @@
+{
+  "channel": 149,
+  "bw_mhz": 20,
+  "mcs": 2,
+  "ldpc": 1,
+  "stbc": 0,
+  "fec_k": 8,
+  "fec_n": 10,
+  "flight_tx_power": 25,
+  "usb_vid": "0x0bda",
+  "usb_pid": "0x881a",
+  "http_port": 8080,
+  "waybeam_http_port": 8081,
+  "ifname": "wlan0",
+  "shm_name": "venc_frames",
+  "preset": "racing",
+  "msp_uart": "/dev/ttyS2",
+  "osd_enabled": 1,
+  "crc32": "0xaf19024e"
+}

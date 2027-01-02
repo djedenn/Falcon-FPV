@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falcon FPV | Open HD digital FPV for DJI Goggles 3</title>
+  <meta name="description" content="Falcon FPV is a NOT FLYABLE Super Early Beta open HD digital FPV link for OpenIPC Mario AIO and native DJI Goggles 3 reception with no external module or adapter.">
+  <meta name="theme-color" content="#09090B">
+  <link rel="icon" type="image/png" href="assets/falcon_logo_mark.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#overview" aria-label="Falcon FPV home">
+        <img src="assets/falcon_logo_mark.png" width="30" height="30" alt="">
+        <span>Falcon FPV</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#studio">Studio</a>
+        <a href="#safety">Safety</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#get-started">Get Started</a>
+        <a class="btn btn-secondary btn-small nav-github" href="https://github.com/djedenn/falcon-fpv">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="overview" class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Not Flyable · Super Early Beta · Native DJI Goggles 3</p>
+            <h1>Open digital FPV without the tinkering.</h1>
+            <p class="lead">
+              Falcon FPV is a simple, non-tinkery open HD digital FPV system targeting wide VTX
+              hardware compatibility and <strong>native DJI Goggles 3 reception with no external
+              module or adapter</strong> — using the goggles' own onboard hardware.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#get-started">Get Started</a>
+              <a class="btn btn-secondary" href="https://github.com/djedenn/falcon-fpv">View on GitHub</a>
+              <a class="btn btn-secondary" href="https://github.com/djedenn/tinkerglass-mod-falcon">Goggles 3 Mod</a>
+            </div>
+          </div>
+          <figure class="frame">
+            <img src="assets/screenshots/01_home.png" width="1280" height="720" alt="Falcon Studio Home screen showing air unit and receiver status.">
+            <figcaption>Falcon Studio: air unit, receiver and watchdog state on one screen.</figcaption>
+          </figure>
+        </div>
+
+        <div class="beta-card" role="note" aria-label="Not flyable Super Early Beta notice">
+          <h2>NOT FLYABLE — Super Early Beta</h2>
+          <ul>
+            <li><strong>Do not fly a quad you care about on this build yet.</strong> Live-verified on DJI Goggles 3 (<code>zv902</code>, firmware <code>01.00.1600</code>): custom RX-only CEVA-XC DSP receiver (4-antenna coherent MRC + soft-LLR <code>FBL2</code> + native zero-resample 10/20 MS/s) + ARM64 NEON IEEE 802.11n QC-LDPC on 10 MHz MCS2 LDPC (<code>g3_sdr_1080</code>, 1920x1080@60, 4,800 kbps, RS(48,58), txp=35) — 99.995% FCS, 0 display errors, 0 <code>au_gap</code> steady state, ~2.5 ms p95, clean stock O4 restore.</li>
+            <li><strong>Next steps:</strong> (1) outdoor flight/range testing, (2) live Mario AIO PA <code>txp</code> calibration for 10 MHz MCS3/MCS4 <code>1080p@100</code> (fused OP35 16-QAM implemented/CevaSim-verified, pending hardware sweep), (3) future 20 MHz out-of-ring/sliced DSP research.</li>
+            <li><strong>Untested stock migration:</strong> first-time flashing straight from stock OpenIPC to Falcon is not yet end-to-end verified on a fresh board. Keep a recovery plan.</li>
+          </ul>
+          <p class="beta-foot">Opened early so the community can help expand hardware support, optimize performance and refine it together. <a href="https://github.com/djedenn/falcon-fpv/blob/main/CONTRIBUTING.md">Where help is needed</a> · <a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/ADDING_HARDWARE.md">Adding new hardware</a>.</p>
+        </div>
+
+        <ul class="facts" aria-label="Verified facts">
+          <li><span class="mono">99.995%</span> FCS pass, 0 display errors, ~2.5 ms p95 (10 MHz MCS2 LDPC)</li>
+          <li><span class="mono">~7.4 MB</span> rootfs / <span class="mono">~2.0 MB</span> kernel; <span class="mono">~330 KB</span> packed falcon_rx</li>
+          <li><span class="mono">146 ms</span> cold video lock, <span class="mono">117.6 fps</span> (racing bench, 20 MHz MCS2)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">How It Works</p>
+          <h2>Three parts, one link.</h2>
+        </header>
+        <ol class="flow-grid">
+          <li class="card flow-card">
+            <span class="step">1 · Air Unit</span>
+            <h3>Mario AIO + Waybeam</h3>
+            <p>OpenIPC Mario AIO (SSC338Q + RTL8812AU). Waybeam encodes CBR H.265; <code>falcon-air</code> wraps it in 256-byte sub-blocks with Reed-Solomon FEC and drives the radio at 10 MHz (802.11n OFDM).</p>
+          </li>
+          <li class="card flow-card">
+            <span class="step">2 · Falcon Link</span>
+            <h3>256 B sub-block salvage</h3>
+            <p>Every 256-byte sub-block carries its own CRC16. Interleaved RS parity recovers lost packets before video decode, so a noisy frame still contributes usable slices.</p>
+          </li>
+          <li class="card flow-card">
+            <span class="step">3 · Goggles 3 / Studio</span>
+            <h3>DJI Goggles 3 or Falcon Studio</h3>
+            <p>Falcon for Tinkerglass boots strictly RX-only RAM images (custom CEVA-XC DSP receiver + ARM64 NEON QC-LDPC, with automatic fallback to the unmodified <code>analog</code> hook), with a <strong>Reset Optimal</strong> menu action and zero stock-UI hooks. Falcon Studio does the same job on Windows.</p>
+          </li>
+        </ol>
+
+        <details class="specs">
+          <summary>Technical specs</summary>
+          <div class="specs-body">
+            <ul>
+              <li><code>falcon-link</code> v2: 256-byte sub-block = 12-byte header (magic <code>0xFA1C</code>) + 242-byte payload + CRC16-CCITT, big-endian fields.</li>
+              <li>FEC: systematic Vandermonde RS over GF(2<sup>8</sup>), <code>FALCON_FEC_MAX_K=56</code>, <code>FALCON_FEC_MAX_N=64</code>; TLM2 telemetry is 36 bytes on stream 1, MSP DisplayPort OSD on stream 2.</li>
+              <li>10 MHz 802.11n OFDM, MCS1–MCS4 LDPC (ARM64 NEON QC-LDPC; legacy BCC/11a fallback), 1-slice g3_sdr* profiles, CBR H.265, CCA disabled on RTL8812AU.</li>
+              <li>More detail: <a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a> and <a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/GOGGLES3_CONTRACT.md">GOGGLES3_CONTRACT.md</a>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="studio" class="band">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Falcon Studio</p>
+          <h2>Ground control that shows real state.</h2>
+          <p>A C++20, SDL3 and Dear ImGui desktop app for Windows: live monitor, DVR, spectrum sweep, guarded OTA flashing and SD recovery.</p>
+        </header>
+
+        <div class="studio-grid">
+          <div>
+            <div class="shot-tabs" role="tablist" aria-label="Falcon Studio screenshots">
+              <button class="shot-tab is-active" id="tab-home" role="tab" type="button" aria-selected="true" aria-controls="shot-home" data-shot="shot-home">Home</button>
+              <button class="shot-tab" id="tab-air" role="tab" type="button" aria-selected="false" aria-controls="shot-air" data-shot="shot-air" tabindex="-1">Air Unit</button>
+              <button class="shot-tab" id="tab-live" role="tab" type="button" aria-selected="false" aria-controls="shot-live" data-shot="shot-live" tabindex="-1">Live Monitor</button>
+            </div>
+            <div class="shot-stage">
+              <figure class="shot-panel" id="shot-home" role="tabpanel" aria-labelledby="tab-home">
+                <img src="assets/screenshots/01_home.png" width="1280" height="720" alt="Falcon Studio Home screen with air unit, receiver and watchdog status.">
+                <figcaption>Air unit, receiver and watchdog state on one screen.</figcaption>
+              </figure>
+              <figure class="shot-panel" id="shot-air" role="tabpanel" aria-labelledby="tab-air" hidden>
+                <img src="assets/screenshots/02_air_unit.png" width="1280" height="720" loading="lazy" alt="Falcon Studio Air Unit screen with flight profiles and RF controls.">
+                <figcaption>Presets, channel, bandwidth and TX power.</figcaption>
+              </figure>
+              <figure class="shot-panel" id="shot-live" role="tabpanel" aria-labelledby="tab-live" hidden>
+                <img src="assets/screenshots/03_live_monitor.png" width="1280" height="720" loading="lazy" alt="Falcon Studio Live Monitor with decoded video and OSD.">
+                <figcaption>Decoded video, OSD, telemetry and DVR.</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <aside class="panel">
+            <h3>In the app</h3>
+            <ul class="feature-list">
+              <li><strong>Live Monitor &amp; DVR</strong><span>FFmpeg decode, recording, OSD overlay.</span></li>
+              <li><strong>Spectrum &amp; RF diagnostics</strong><span>Channel scan, RF soak, packet-drop simulation.</span></li>
+              <li><strong>Air-unit control</strong><span>Presets, channel, bandwidth, TX power over HTTP on port 8080.</span></li>
+              <li><strong>Guarded OTA &amp; SD recovery</strong><span>Flashes local/downloaded firmware images today with SHA-256 verification and 5-step progress; one-click GitHub Releases auto-fetch per board is planned.</span></li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="priority-card">
+          <p class="eyebrow">Recommended default preset</p>
+          <h3><code>1080p60</code> — <code>g3_sdr_1080</code></h3>
+          <ul class="chips">
+            <li>1920x1080 @ 60 fps, native fullscreen</li>
+            <li>4,800 kbps CBR, 1 slice</li>
+            <li>10 MHz MCS2 LDPC</li>
+            <li>RS(48,58) interleaved, 10 parity shards</li>
+            <li>gopSize=1.0, qpDelta=0</li>
+            <li>ROI disabled (roiQp=0)</li>
+            <li>minQp=0, maxQp=0 (driver defaults)</li>
+            <li>noiseLevel=0, txp=35, schema_ver=5</li>
+          </ul>
+          <p class="muted">Live-verified on DJI Goggles 3: 99.995% FCS pass, 0 display errors, 0 <code>au_gap</code> steady state, ~2.5 ms p95 decode latency, clean stock O4 restore.</p>
+        </div>
+
+        <details class="specs">
+          <summary>All presets in codebase</summary>
+          <div class="specs-body table-wrap">
+            <table class="presets-table">
+              <thead>
+                <tr><th scope="col">Preset</th><th scope="col">Output</th><th scope="col">Bitrate</th><th scope="col">RF</th><th scope="col">FEC</th><th scope="col">Note</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">g3_sdr_1080</td><td>1920x1080 @ 60</td><td>4800 kbps</td><td>10 MHz MCS2 LDPC</td><td>RS(48,58) intlv</td><td>Recommended default; live-verified</td></tr>
+                <tr><td class="mono">g3_sdr</td><td>1280x720 @ 100</td><td>5200 kbps</td><td>10 MHz MCS2 LDPC</td><td>RS(30,35) intlv</td><td>Working</td></tr>
+                <tr><td class="mono">g3_sdr_race</td><td>1280x720 @ 100</td><td>5200 kbps</td><td>10 MHz MCS2 LDPC</td><td>RS(30,35) intlv</td><td>Working</td></tr>
+                <tr><td class="mono">g3_sdr_lr</td><td>1280x720 @ 60</td><td>3200 kbps</td><td>10 MHz MCS1 LDPC</td><td>RS(30,36) intlv</td><td>Long range</td></tr>
+                <tr><td class="mono">g3_sdr_1080p90</td><td>1920x1080 @ 90</td><td>6200 kbps</td><td>10 MHz MCS3 LDPC</td><td>RS(40,46) intlv</td><td>PA-sweep pending</td></tr>
+                <tr><td class="mono">g3_sdr_1080p100</td><td>1920x1080 @ 100</td><td>6400 kbps</td><td>10 MHz MCS3 LDPC</td><td>RS(40,46) intlv</td><td>PA-sweep pending</td></tr>
+                <tr><td class="mono">g3_sdr_1080p100_hq</td><td>1920x1080 @ 100</td><td>7500 kbps</td><td>10 MHz MCS4 LDPC</td><td>RS(40,46) intlv</td><td>PA-sweep pending</td></tr>
+                <tr><td class="mono">racing</td><td>1280x720 @ 120</td><td>8192 kbps</td><td>20 MHz MCS2 LDPC</td><td>RS(8,10)</td><td>Legacy 20 MHz</td></tr>
+                <tr><td class="mono">balanced</td><td>1920x1080 @ 90</td><td>10240 kbps</td><td>20 MHz MCS2 LDPC</td><td>RS(8,10)</td><td>Legacy 20 MHz</td></tr>
+                <tr><td class="mono">detail</td><td>2560x1440 @ 60</td><td>16384 kbps</td><td>20 MHz MCS3 LDPC</td><td>RS(8,10)</td><td>Legacy 20 MHz</td></tr>
+                <tr><td class="mono">long_range</td><td>1280x720 @ 60</td><td>2200 kbps</td><td>10 MHz MCS1 LDPC</td><td>RS(8,12)</td><td>Legacy</td></tr>
+              </tbody>
+            </table>
+            <p class="muted">All seven <code>g3_sdr*</code> presets use 10 MHz, LDPC, 1 slice, <code>noiseLevel=0</code>, <code>schema_ver=5</code>. <code>g3_sdr_1080</code> uses clean-CBR defaults (<code>gopSize=1.0</code>, <code>qpDelta=0</code>, ROI disabled, <code>minQp=0</code>, <code>maxQp=0</code>); the other six use <code>minQp=20</code>, <code>maxQp=42</code>. IMX415 sensor sizes: <code>racing</code>/<code>g3_sdr</code> 1728x816, <code>detail</code> 2816x1584, <code>long_range</code> 1728x816. All presets use CBR H.265, <code>resilience: "off"</code> and hot-apply without reboot.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="safety">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Built Not to Brick</p>
+          <h2>Five safety layers.</h2>
+        </header>
+        <div class="safety-grid">
+          <article class="card safety-card">
+            <span class="layer-tag">Layer 01</span>
+            <h3>USB Safe Mode</h3>
+            <p><code>eth0</code> at 192.168.1.10 with RF off whenever USB-C is attached; bench RF is opt-in and power-clamped.</p>
+          </article>
+          <article class="card safety-card">
+            <span class="layer-tag">Layer 02</span>
+            <h3>Fast Health Commit &amp; Rollback</h3>
+            <p>Config changes stage to <code>pending_config.json</code>, commit after proven health (~2–4 s, 15 s max) or roll back to <code>last_good.json</code>.</p>
+          </article>
+          <article class="card safety-card">
+            <span class="layer-tag">Layer 03</span>
+            <h3>3-Strike Safe Mode</h3>
+            <p>Three encoder or radio faults in 30 s stop RF and the encoder until cleared over USB-C.</p>
+          </article>
+          <article class="card safety-card">
+            <span class="layer-tag">Layer 04</span>
+            <h3>MicroSD Rescue</h3>
+            <p><code>FALCON_SAFE_MODE</code>, <code>FALCON_RESET</code> and <code>falcon.json</code> markers, plus a rootfs-only update package.</p>
+          </article>
+          <article class="card safety-card">
+            <span class="layer-tag">Layer 05</span>
+            <h3>U-Boot Locked</h3>
+            <p><code>mtd0</code>/<code>mtd1</code> (<code>0x00000–0x50000</code>) are never written; kernel ≤ 2 MiB, rootfs ≤ 8 MiB, on-device SHA-256.</p>
+          </article>
+        </div>
+        <p class="section-note"><strong>Goggles 3:</strong> RAM-only strictly RX-only images (custom CEVA-XC DSP receiver + NEON QC-LDPC) with automatic fallback to the unmodified <code>analog</code> hook, zero <code>dji_glasses</code> hooks, <code>core.display</code> lease always released, never writes <code>/system</code> or <code>/vendor</code>.</p>
+      </div>
+    </section>
+
+    <section id="roadmap" class="band">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Status &amp; Roadmap</p>
+          <h2>What works today, what comes next.</h2>
+          <p><strong>Working today:</strong> Live-verified 10 MHz MCS2 LDPC <code>g3_sdr_1080</code> (1920x1080@60, 4,800 kbps, RS(48,58), txp=35) → DJI Goggles 3 (<code>tinkerglass-mod-falcon</code>) with custom CEVA-XC DSP receiver + ARM64 NEON QC-LDPC, and Falcon Studio (Windows) on OpenIPC Mario AIO.</p>
+        </header>
+        <div class="roadmap-grid">
+          <article class="card roadmap-col">
+            <span class="layer-tag">Next Steps — Current Priorities</span>
+            <ul>
+              <li><strong>Outdoor flight &amp; range testing:</strong> validate link stability outside the bench and measure range, wall penetration and latency.</li>
+              <li><strong>Live PA <code>txp</code> calibration for 10 MHz MCS3/MCS4 1080p@100:</strong> fused OP35 16-QAM is implemented and CevaSim-verified; Mario AIO PA <code>txp</code> calibration awaits a hardware sweep.</li>
+              <li><strong>Future 20 MHz research:</strong> out-of-ring / sliced DSP work — only if RAM-only safety holds.</li>
+            </ul>
+          </article>
+          <article class="card roadmap-col roadmap-exp">
+            <span class="layer-tag">Other Longer-Term R&amp;D</span>
+            <ul>
+              <li><strong>Stock-OpenIPC migration &amp; recovery:</strong> tested one-click first flash and verified microSD recovery on fresh boards.</li>
+              <li><strong>Broader Wi-Fi VTX &amp; protocol support:</strong> more OpenIPC boards (<code>SSC338Q</code>, <code>SSC30KQ</code>, <code>GK7205V300</code>, <code>RTL8812EU</code>/<code>BU</code>) and receiver-side adapters for OpenHD, WFB-NG and RubyFPV.</li>
+              <li><strong>Zero-tinker UX:</strong> Studio one-click GitHub Releases firmware auto-fetch, cleaner presets, VTX↔Goggles sync, Linux/macOS Studio builds, full MSP DisplayPort HD OSD and on-goggles DVR.</li>
+              <li><strong>Bidirectional link</strong> (<code>alink</code> + on-demand IDR) via ELRS Backpack or an experimental DSP uplink; <strong>Artosyn AR8030</strong> support via a separate TDD/LDPC path or external VRX.</li>
+            </ul>
+            <p class="muted">Some R&amp;D ideas may be discarded if unsafe or impractical.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="get-started">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Get Started</p>
+          <h2>Three steps to a first test.</h2>
+        </header>
+        <ol class="steps">
+          <li class="card step-card">
+            <span class="step">Step 1</span>
+            <h3>Set up the VTX</h3>
+            <p>Connect the Mario AIO over USB-C (192.168.1.10). Flash from a LiPo with both antennas attached, or test the new binary in RAM first. Stock OpenIPC → Falcon migration is untested — keep a recovery plan.</p>
+            <pre><code>.\firmware\flash_falcon.ps1 -VtxHost 192.168.1.10 -ConfirmLiPo -DryRun
+.\firmware\flash_falcon.ps1 -VtxHost 192.168.1.10 -ConfirmLiPo</code></pre>
+          </li>
+          <li class="card step-card">
+            <span class="step">Step 2</span>
+            <h3>Push the Goggles 3 RAM preview</h3>
+            <p>From a Tinkerglass checkout, push the mod and its <code>analog</code> dependency to RAM only. Nothing is persisted on the goggles.</p>
+            <pre><code>pnpm tg dev push falcon analog --preview</code></pre>
+          </li>
+          <li class="card step-card">
+            <span class="step">Step 3</span>
+            <h3>Reset Optimal and test</h3>
+            <p>On the goggles open <strong>More → tinkerglass → Mods → Falcon</strong> and tap <strong>Reset Optimal</strong>. Check for clean <code>1080p60</code> video on the HUD card.</p>
+            <p class="fine">The HUD shows FPS, resolution, MCS, kbps and VTX temperature; <code>pnpm tg logs --mod=falcon</code> prints the 5 s stats line.</p>
+          </li>
+        </ol>
+
+        <div class="help-block">
+          <h3>Help Build Falcon</h3>
+          <p>Contributors are welcome: stock-OpenIPC migration testers, ARM64 NEON/DSP optimizers, OpenIPC/OpenHD/WFB-NG/Ruby/Artosyn developers, Studio Linux/macOS devs and safety/docs reviewers.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/djedenn/falcon-fpv/blob/main/CONTRIBUTING.md">Where help is needed</a>
+            <a class="btn btn-secondary" href="https://github.com/djedenn/falcon-fpv/blob/main/docs/ADDING_HARDWARE.md">Adding Hardware Guide</a>
+            <a class="btn btn-secondary" href="https://github.com/djedenn/tinkerglass-mod-falcon/blob/main/docs/EXTENDING.md">Extending Goggles 3 Mod</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#overview" aria-label="Falcon FPV home">
+            <img src="assets/falcon_logo_mark.png" width="28" height="28" alt="">
+            <span>Falcon FPV</span>
+          </a>
+          <p>Open HD digital FPV for OpenIPC Mario AIO and DJI Goggles 3, with a native desktop ground station.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="#roadmap">Roadmap</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/ARCHITECTURE.md">Architecture</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/ADDING_HARDWARE.md">Adding hardware</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/SAFETY.md">Safety</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/GOGGLES3_CONTRACT.md">Goggles 3 contract</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/docs/BUILDING.md">Building</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/CHANGELOG.md">Changelog</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="https://github.com/djedenn/falcon-fpv">falcon-fpv on GitHub</a></li>
+            <li><a href="https://github.com/djedenn/tinkerglass-mod-falcon">tinkerglass-mod-falcon</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/CONTRIBUTING.md">Contributing (Falcon FPV)</a></li>
+            <li><a href="https://github.com/djedenn/tinkerglass-mod-falcon/blob/main/CONTRIBUTING.md">Contributing (Goggles 3 mod)</a></li>
+            <li><a href="https://github.com/djedenn/tinkerglass-mod-falcon/blob/main/docs/EXTENDING.md">Extending Goggles 3 mod</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/SECURITY.md">Security and safety</a></li>
+            <li><a href="https://github.com/djedenn/falcon-fpv/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Credits</h3>
+          <ul>
+            <li>OpenIPC waybeam, devourer, libsalvage</li>
+            <li>SDL3 and Dear ImGui</li>
+            <li>FFmpeg, nlohmann/json, libusb</li>
+            <li>tinkerglass and tinkerglass-mod-pcdisplay</li>
+            <li>Inter and JetBrains Mono (OFL 1.1)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>
+          Falcon FPV is distributed under GPL-2.0. Third-party components are under MIT, GPL-2.0,
+          zlib, LGPL-2.1 and OFL-1.1 licenses; see the third-party notices. Falcon for Tinkerglass
+          is AGPL-3.0-or-later. Not affiliated with or endorsed by DJI.
+        </p>
+        <p>
+          Developed with transparent AI assistance. AI-assisted and human contributions follow
+          the same review, test and safety bar in the contributing guide.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

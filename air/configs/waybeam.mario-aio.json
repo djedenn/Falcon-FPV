@@ -1,0 +1,123 @@
+{
+  "system": {
+    "webPort": 8081,
+    "overclockLevel": 1,
+    "verbose": false
+  },
+  "sensor": {
+    "index": -1,
+    "mode": -1
+  },
+  "isp": {
+    "sensorBin": "",
+    "aeFps": 15,
+    "awbFps": 15,
+    "gainMax": 0,
+    "shutterMaxUs": 10000,
+    "gainMin": 0,
+    "shutterMinUs": 0,
+    "awbMode": "auto",
+    "awbCt": 5500,
+    "keepAspect": true,
+    "shutterRule180": false
+  },
+  "image": {
+    "mirror": false,
+    "flip": false,
+    "rotate": 0
+  },
+  "video0": {
+    "rcMode": "cbr",
+    "fps": 120,
+    "size": "1280x720",
+    "bitrate": 8192,
+    "gopSize": 0.25,
+    "qpDelta": -10,
+    "minQp": 0,
+    "maxQp": 0,
+    "sliceCount": 4,
+    "frameGateCloseSlots": 3,
+    "frameGateMaxClosedMs": 200,
+    "resilience": "off",
+    "intraRefreshQp": 0,
+    "zoomX": 0.5,
+    "zoomY": 0.5,
+    "framing": "off",
+    "stabCropPct": 0,
+    "stabRecenterSpeed": 0,
+    "stabKalmanQ": 0.0,
+    "stabKalmanR": 0.0
+  },
+  "outgoing": {
+    "enabled": true,
+    "server": "frame-shm://venc_frames",
+    "maxPayloadSize": 1400,
+    "fec": false,
+    "fecPercent": 25,
+    "connectedUdp": true,
+    "allowUnixEncoderStall": false,
+    "audioPort": 5601,
+    "sidecarPort": 5602
+  },
+  "discovery": {
+    "enabled": false,
+    "serviceType": "_waybeam-venc._tcp",
+    "name": "",
+    "bareAlias": true
+  },
+  "fpv": {
+    "roiEnabled": true,
+    "roiQp": -12,
+    "roiSteps": 2,
+    "roiCenter": 0.4,
+    "noiseLevel": 0
+  },
+  "audio": {
+    "enabled": false,
+    "sampleRate": 48000,
+    "channels": 1,
+    "codec": "opus",
+    "volume": 80,
+    "mute": false,
+    "speaker": false,
+    "speakerVolume": 80,
+    "speakerGpio": -1,
+    "speakerGpioInverted": true,
+    "speakerPort": 0
+  },
+  "record": {
+    "enabled": false,
+    "dir": "/mnt/mmcblk0p1",
+    "format": "ts",
+    "mode": "mirror",
+    "maxSeconds": 300,
+    "maxMB": 500,
+    "bitrate": 0,
+    "fps": 0,
+    "gopSize": 0.0,
+    "server": ""
+  },
+  "snapshot": {
+    "enabled": false,
+    "quality": 80,
+    "channel": 7,
+    "width": 0,
+    "height": 0
+  },
+  "debug": {
+    "showOsd": false
+  },
+  "detect": {
+    "enabled": false,
+    "plugin": "/root/libwaybeam_detect.so",
+    "modelPath": "",
+    "firmwarePath": "",
+    "inferInterval": 1,
+    "confThresh": 0.0,
+    "nmsIou": 0.0,
+    "netWidth": 640,
+    "netHeight": 352,
+    "modelId": 0,
+    "osd": true
+  }
+}

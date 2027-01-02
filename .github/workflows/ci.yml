@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: falcon-link host unit + fuzz tests (ASan/UBSan)
+        run: make -C libs/falcon-link test SAN_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: falcon-air host unit tests (ASan/UBSan)
+        run: make -C air/falcon-air test SAN_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Zero-Serial VTX rescue sandbox (netguard, SD reset/update, boot guard)
+        run: bash firmware/tests/test_vtx_rescue_sandbox.sh
+      - name: Static site sanity check (JS, HTML, CSS, anchors, assets)
+        run: |
+          node --check site/app.js
+          python3 - <<'PY'
+          import os, re
+          from html.parser import HTMLParser
+          void = {"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+          ids, refs, stack, errs = set(), [], [], []
+          class P(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  d = dict(attrs)
+                  if "id" in d: ids.add(d["id"])
+                  for k in ("href", "src"):
+                      if k in d and d[k]: refs.append((tag, k, d[k]))
+                  if tag not in void: stack.append(tag)
+              def handle_endtag(self, tag):
+                  if tag in void: return
+                  if not stack or stack[-1] != tag:
+                      errs.append(f"tag mismatch closing </{tag}> (stack tail={stack[-3:]})")
+                  else:
+                      stack.pop()
+          html = open("site/index.html", "r", encoding="utf-8").read()
+          P().feed(html)
+          if stack: errs.append(f"unclosed tags: {stack}")
+          for tag, k, v in refs:
+              if v.startswith("#"):
+                  if v[1:] and v[1:] not in ids: errs.append(f"missing anchor {v} on <{tag} {k}>")
+              elif not re.match(r"^(https?://|mailto:|data:)", v):
+                  p = os.path.join("site", v.split("#")[0].split("?")[0])
+                  if not os.path.exists(p): errs.append(f"missing asset {p} on <{tag} {k}>")
+          css = open("site/styles.css", "r", encoding="utf-8").read()
+          if css.count("{") != css.count("}"):
+              errs.append(f"CSS brace mismatch: {{={css.count('{')} }}={css.count('}')}")
+          if errs:
+              raise SystemExit("\n".join(errs))
+          print(f"site OK: {len(ids)} anchors, {len(refs)} refs, css braces={css.count('{')}")
+          PY
+
+  windows-studio:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Windows studio dependencies
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\studio\scripts\fetch_win_deps.ps1
+      - name: Configure, build and test studio (MSVC + Ninja)
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_DIR=%%i"
+          if not defined VS_DIR exit /b 1
+          call "%VS_DIR%\Common7\Tools\VsDevCmd.bat" -arch=amd64 -host_arch=amd64 || exit /b 1
+          cmake -S studio --preset windows-msvc-ninja || exit /b 1
+          cmake --build studio/build --parallel || exit /b 1
+          ctest --test-dir studio/build --output-on-failure || exit /b 1

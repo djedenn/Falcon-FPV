@@ -1,0 +1,98 @@
+name: Bug report
+description: Report a reproducible defect in Falcon FPV, Falcon Studio, firmware tooling or docs.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include exploit details, keys, personal flight locations or private device dumps.
+        For security or hardware-safety issues, follow SECURITY.md instead.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is broken, and where?
+      placeholder: One or two concrete sentences.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - libs/falcon-link
+        - air/falcon-air
+        - firmware builder or flash scripts
+        - Falcon Studio (UI, video, radio, OTA)
+        - build system or packaging
+        - documentation or site
+        - other
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or version
+      description: Output of `git rev-parse --short HEAD` or the release tag.
+      placeholder: 9b0cb6c
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and hardware
+      description: OS, compiler or toolchain, Air unit board, sensor, receiver adapter, goggles firmware, power mode.
+      placeholder: Windows 11 x64, MSVC 19.x, Ninja; Mario AIO SSC338Q, RTL8812AU 0bda:881a; USB-C bench mode.
+    validations:
+      required: true
+  - type: dropdown
+    id: verification_state
+    attributes:
+      label: How was this observed?
+      options:
+        - Host unit tests or build only
+        - Simulation or .flc replay
+        - RAM-only bench run (/tmp/falcon)
+        - Flashed firmware on hardware
+        - Live RF over the air
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, config files or UI actions.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected result and actual result
+      placeholder: Expected ... / Actual ...
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or evidence
+      description: Relevant log lines, test output, status JSON or screenshot. Redact secrets and personal data.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues before opening this report.
+          required: true
+        - label: I did not weaken or bypass U-Boot protection, LiPo confirmation or the 5 anti-brick layers.
+          required: true
+        - label: This report contains no secrets, keys or personal flight data.
+          required: true

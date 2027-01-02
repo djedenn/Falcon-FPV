@@ -1,0 +1,59 @@
+# Build outputs and local caches
+studio/build*/
+studio/.deps/
+build/
+out/
+firmware/out/
+firmware/work/
+FalconStudio-Portable/
+air/falcon-air/build-arm/
+third_party/waybeam/toolchain/
+third_party/waybeam/out/
+third_party/waybeam/.build_soc/
+third_party/devourer/build/
+third_party/libsalvage/build/
+
+# IDE and OS clutter
+.vs/
+.vscode/
+.serena/
+.DS_Store
+Thumbs.db
+
+# Logs, crash dumps and debug symbols
+*.log
+*.tmp
+*.dmp
+*.pdb
+
+# Local captures and archives
+*.iq
+*.flc
+*.zip
+*.tar.gz
+
+# Compiled binaries and libraries
+*.exe
+*.dll
+*.o
+*.a
+*.obj
+*.lib
+air/falcon-air/test_supervisor_config
+libs/falcon-link/test_falcon_link
+libs/falcon-link/test_falcon_link_fuzz
+
+# Firmware images
+*.squashfs*
+uImage*
+
+# Local state and secrets
+studio_prefs.json
+.env
+.env.*
+*.key
+*.pem
+
+# Python bytecode
+__pycache__/
+*.py[cod]

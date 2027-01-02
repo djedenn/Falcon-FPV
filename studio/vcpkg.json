@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "falcon-studio",
+  "version": "2.0.0",
+  "dependencies": [
+    "sdl3",
+    "libusb",
+    "ffmpeg",
+    "nlohmann-json"
+  ]
+}
